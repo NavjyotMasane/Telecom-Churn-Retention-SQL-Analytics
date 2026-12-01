@@ -50,7 +50,7 @@ These are suggestions from a synthetic dataset, not conclusions about a real com
 
 | File | Description |
 |---|---|
-| [Telecom_Retention_SQL_Project.pdf](Telecom_Retention_SQL_Project.pdf) | Full report: abstract, ER diagram, 25 case studies with outputs, conclusion |
+| [Telecom_Churn_Retention_Analytics.pdf](Telecom_Churn_Retention_Analytics.pdf) | Full report: abstract, ER diagram, 25 case studies with outputs, conclusion |
 | [01_Database_Setup.sql](01_Database_Setup.sql) | Creates the 8 tables and loads all the data |
 | [02_25_SQL_Queries.sql](02_25_SQL_Queries.sql) | The 25 business queries |
 
