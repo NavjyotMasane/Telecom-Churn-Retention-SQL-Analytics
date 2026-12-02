@@ -146,9 +146,12 @@ ORDER BY avg_gb LIMIT 10;
 -- Query 18: How many subscriptions are high risk because of low data usage?
 -- Note: High Risk means an average recorded data use below 20 GB.
 -- ------------------------------------------------------------
-SELECT IF(avg_gb < 20, 'High Risk', 'Normal') AS usage_profile, COUNT(*) AS subscriptions
-FROM (SELECT AVG(data_used_gb) AS avg_gb FROM usage_records GROUP BY subscription_id) t
-GROUP BY usage_profile;
+WITH usage_avg AS (
+  SELECT subscription_id, AVG(data_used_gb) AS avg_gb
+  FROM usage_records GROUP BY subscription_id)
+SELECT CASE WHEN avg_gb < 20 THEN 'High Risk' ELSE 'Normal' END AS usage_profile,
+       COUNT(*) AS subscriptions
+FROM usage_avg GROUP BY usage_profile ORDER BY subscriptions DESC;
 
 -- ------------------------------------------------------------
 -- Query 19: What is the rolling 3-month data usage for each subscription?
@@ -187,10 +190,12 @@ ORDER BY failed_payments DESC, unresolved_tickets DESC LIMIT 10;
 -- Query 23: Does churn change with how long customers have been with the company?
 -- Note: Quartile 1 = earliest signups (longest tenure). Quartile 4 = newest signups.
 -- ------------------------------------------------------------
+WITH tenure AS (
+  SELECT account_status,
+         NTILE(4) OVER (ORDER BY signup_date, customer_id) AS q FROM customers)
 SELECT q AS tenure_quartile, COUNT(*) AS customers,
        ROUND(AVG(account_status = 'Churned') * 100, 1) AS churn_pct
-FROM (SELECT account_status, NTILE(4) OVER (ORDER BY signup_date) AS q FROM customers) t
-GROUP BY q ORDER BY q;
+FROM tenure GROUP BY q ORDER BY q;
 
 -- ------------------------------------------------------------
 -- Query 24: Why do customers leave?
@@ -201,8 +206,10 @@ FROM churn GROUP BY churn_reason, churn_type ORDER BY customers DESC;
 -- ------------------------------------------------------------
 -- Query 25: Do customers with failed payments churn more?
 -- ------------------------------------------------------------
-SELECT IF(customer_id IN (SELECT customer_id FROM subscriptions
-          JOIN payments USING (subscription_id) WHERE payment_status = 'Failed'),
-          'Yes', 'No') AS had_failed_payment,
-       COUNT(*) AS customers, ROUND(AVG(account_status = 'Churned') * 100, 1) AS churn_pct
-FROM customers GROUP BY had_failed_payment;
+WITH failed AS (
+  SELECT DISTINCT customer_id FROM subscriptions JOIN payments USING (subscription_id)
+  WHERE payment_status = 'Failed')
+SELECT CASE WHEN f.customer_id IS NULL THEN 'No' ELSE 'Yes' END AS had_failed_payment,
+       COUNT(*) AS customers, ROUND(AVG(c.account_status = 'Churned') * 100, 1) AS churn_pct
+FROM customers c LEFT JOIN failed f USING (customer_id)
+GROUP BY had_failed_payment ORDER BY had_failed_payment;
