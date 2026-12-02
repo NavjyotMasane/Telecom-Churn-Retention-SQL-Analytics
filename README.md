@@ -78,7 +78,7 @@ Synthetic dataset, 8 linked tables:
 
 ## Tools and SQL skills
 
-MySQL 8.0 and MySQL Workbench. Joins, subqueries, CTEs, window functions (LAG, RANK, NTILE, running totals, rolling averages), aggregation and conditional aggregation.
+MySQL 8.0 and MySQL Workbench. Joins, subqueries, CTEs, CASE WHEN, window functions (LAG, RANK, NTILE, running totals, rolling averages), aggregation and conditional aggregation. Joins, subqueries, CTEs, window functions (LAG, RANK, NTILE, running totals, rolling averages), aggregation and conditional aggregation.
 
 ## How to run
 
